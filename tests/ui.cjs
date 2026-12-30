@@ -1,4 +1,4 @@
-const { chromium } = require("playwright-core"),
+const { chromium } = require("playwright"),
   fs = require("fs"),
   path = require("path"),
   assert = require("node:assert/strict");
@@ -68,7 +68,7 @@ const sites = {
       if (/^https?:/.test(r.url()) && !r.url().startsWith(url))
         errors.push(r.url());
     });
-    await page.goto(url);
+
     const done = async () => {
       await page.waitForFunction(
         () => !document.querySelector("#run").disabled,
@@ -76,6 +76,22 @@ const sites = {
       assert.equal(await page.innerText("#notice"), "");
       assert(await page.isVisible("#results"));
     };
+    await page.goto(
+      require("node:url").pathToFileURL("dist/BasinLoc.html").href,
+    );
+    await done();
+    assert.deepEqual(
+      await page.evaluate(() => stats().map((row) => row.key)),
+      Object.keys(phone),
+    );
+    await page.click("#site");
+    await done();
+    assert.deepEqual(
+      await page.evaluate(() => stats().map((row) => row.key)),
+      Object.keys(sites).slice(0, 4),
+    );
+    console.log("Offline HTML passed both examples.");
+    await page.goto(url);
     await done();
     assert.match(await page.innerText("#modeLabel"), /IPOPT/);
     for (const [file, expect] of [
