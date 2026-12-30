@@ -1,0 +1,10 @@
+{
+  "name": "radio-localization-lab",
+  "private": true,
+  "scripts": {
+    "test": "node tests/engine.cjs && node tests/ui.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

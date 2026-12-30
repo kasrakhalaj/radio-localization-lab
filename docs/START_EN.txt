@@ -1,0 +1,54 @@
+BasinLoc 6 • Portable Windows edition
+
+1. Extract the ZIP into a normal folder on your PC.
+2. Double-click BasinLoc.exe and allow several seconds for the window to open.
+3. Check for “Native · IPOPT” at the top. Choose Phone / tracker for device location or Cell site for transmitter location and IPOPT.
+4. Try both synthetic examples, then import your own CSV. Templates are in samples.
+5. Export results or save a session before closing the window. The next launch opens the demo.
+
+Windows 10 or 11, x64. The executable includes Python and its native solver libraries. It opens the app in a private local profile of the system's Microsoft Edge, with Chrome as a fallback. No installer, admin access, internet connection or separate Python setup is needed on standard systems with either browser. Keep 1 GB free for temporary runtime files. The application communicates with a local service on 127.0.0.1. Do not share session files containing private measurements. The executable is unsigned. Follow your organization's software policies.
+
+If startup fails, look for BasinLoc-startup.log in the Windows temporary folder. Research prototype. The examples do not establish field accuracy. P₀ and β are assumptions. Geographic availability and accuracy can differ on a new route. ZIP contents include synthetic CSVs only.
+Start each session from BasinLoc.exe. The local address changes on launch. If an old tab says connection refused, close that tab and launch the executable again.
+
+New experimental site methods
+Select Cell site in native mode. Local isotropic, Directional sectors and Spatial covariance each search around the P1 joint estimate in three steps (100, 20 and 5 m). They use your assumed power and exponent and require a Huber fix. Sector fitting infers orientation every 15 degrees using a centered 65 degree beam pattern capped at 20 dB. It requires at least one cell with four readings. Spatial covariance assumes 0.5 correlation inside same-cell 100 m blocks.
+
+Physics + ridge fits a small linear correction in the browser using other labeled sites from the current CSV. Include at least five other eligible labeled sites and keep all rows for one physical transmitter under ONE stable site_id. Leave the new target site coordinates blank. Each training site needs a Huber fix and sector fit. For scoring, each site's own label is excluded from its fit. No model is carried across files. Changing other sites or labels can change a prediction. With no eligible training data, Physics + ridge returns no fix. Ridge or P1 fallback uses the joint rule instead. Check chosen and training_peers in the exported CSV. These methods are experimental and can worsen errors on partial routes.
+
+Site selection in native mode
+Choose a method in the comparison table. Geometry OR disagreement switches from Huber to the strongest receiver if the largest gap between receiver bearings around the Huber estimate reaches 180 degrees or estimates differ by over 300 m. Geometry AND disagreement requires a gap of at least 45 degrees and separation over 200 m. This experimental rule was developed on one drive. Midpoint averages both estimates. All three use strongest when Huber fails. Inspect targets and export All results for decisions and uncertainty.
+
+The 90% peer radius is a diagnostic, never a guarantee. It needs nine OTHER labeled physical sites with Huber fixes in this CSV. Use one ID per physical site. Peer labels calibrate these radii and train the separate ridge methods. Scale is the larger of 100 m and estimator separation, multiplied by 1.5 for gaps of at least 180 degrees. The radius uses the ceiling of 0.90 times (peer count + 1) as the rank of peer error divided by peer scale, multiplied by current scale. A dash indicates missing calibration or missing Huber. A small disagreement does not establish accuracy. Changes in coverage can invalidate these estimates.
+
+1. Choose Phone / tracker or Cell site.
+2. Download the example template or open the corresponding file in samples.
+3. Import your UTF-8 CSV. Use commas, tabs or semicolons and a decimal point. Each row is one radio observation, not a separate column per cell. Convert spreadsheets first. Match unfamiliar headers in Data & settings. If headers and labels already match, a comparison starts automatically.
+4. Check the input quality panel, split assignments and model parameters. Run comparison after editing settings. Select a method to see its errors and positions. Select a point or table row to inspect readings. The table supports search, error sorting and pagination.
+5. Export all predictions, quality metrics, split assignments or experiment history. Use Print / PDF and choose Save as PDF, A4 landscape for the selected view. Disable browser headers and footers if they expose file paths. The report reflects the current map viewport and method.
+6. Save session writes an unencrypted local JSON file including your active CSV, mappings, settings, custom streets, selected method and summaries of the last 30 runs in this tab. Opening it reruns the current configuration. It does not restore earlier datasets or preserve zoom. Close the tab to discard unsaved state. Only load trusted files. Do not share files containing sensitive positions without review.
+
+Input rules
+Use a single local area, WGS84 coordinates and negative dBm greater than −200. Reference positions must be within 50 km of their center. Omit unheard readings. Do not fill them with zero. Provide a stable unique cell or gateway identifier across the survey. Reused PCI codes alone may be ambiguous. CSV and custom maps are limited to 15 MB each. For large surveys test a small subset before full evaluation. The browser runs computations in a worker. Time grows with the number of reference and test pairs and path-loss candidates.
+
+Phone
+Use snapshot_id for a complete observation at one time, with one row per cell_id and rsrp. Repeated readings of a cell use the strongest. The latitude and longitude belong to the phone. With manual split labels, train needs coordinates and test can leave both blank. Do not mix roles or GPS values within a snapshot. Use the same cell naming convention on both sides. Test GPS is used for scoring, display and overlap diagnostics only after roles have been assigned.
+
+Automatic modes require labeled snapshots. Each run uses one holdout. Random uses whole snapshots. Spatial assigns whole local grid tiles to test without a boundary buffer, using GPS solely for partitioning and scoring. Temporal keeps the latest complete timestamps together. Use numeric timestamps in the same unit, or ISO dates and times. Times without a zone use UTC. Keep the timestamp constant within a snapshot. Whole groups may cause the actual test share to differ. Inspect the exported split. A random split can overstate generalization along repeated routes.
+
+Weighted, nearest, uniform and Gaussian k-neighbor methods use Euclidean radio distance on training cells, with −140 for missing signals. Gaussian weights use exp(−distance² / (2 × sigma²)) among k neighbors. The randomized regression ensemble samples signal features and cut points and selects splits by reduction in squared coordinate error. It averages predictions across trees. This browser implementation is not scikit-learn ExtraTrees. All five methods require a cell shared with the reference data. Change seed, tree count, maximum depth, minimum leaf size, k and kernel width to test sensitivity. The k closest references shown during inspection describe radio similarity, not an explanation of tree decisions.
+
+Cell site
+Use site_id for a physical transmitter group and cell_id for a sector or channel. Receiver latitude, longitude and rsrp are required. Site ground truth in site_latitude and site_longitude is optional. Phone holdouts do not apply to sites. The strongest reading, power centroid, top-N centroid and per-cell intercept path-loss methods use only the receiver observations. The path-loss grid is centered on the ten strongest readings regardless of N. Radius is in 50 m increments. Fit requires four distinct receiver positions, more than two observations beyond the cell count and some within-cell variation. Sparse, collinear or one-sided sampling can give unreliable estimates.
+
+Map
+Pan by dragging and zoom with the wheel or + and −. Reset fits all targets. The bundled street layer covers a small part of Tehran. For other locations use Load streets with local WGS84 GeoJSON FeatureCollection lines (LineString or MultiLineString, longitude then latitude) or Overpass JSON ways containing highway tags and full geometry. No network requests are required. Coordinates plot without local streets. See MAP_LICENSE.txt. Street geometry never enters the estimator. Heatmap colors show mean error at true target positions in 100 m cells. The color scale changes with the observed maximum. Sparse cells may be unstable.
+
+Metrics
+Availability includes every target. Mean, median, P90, cumulative distribution and histogram use only scored fixes. The dash means undefined. Compare denominators before comparing errors. The distance table reports both conditional success and verified successes over all attempts. Repeated locations count exact coordinate matches. Accuracy on the examples is not evidence for field use.
+
+
+
+
+
+Version 6. Search or sort the comparison table. A shorter bar means a lower median error. Compare against another method on targets scored by both. The counts show where the selected method has lower or higher error. Check availability separately. Click a map point for a preview and use Inspect target for details. The fitted-power IPOPT method retries in 100 m units if the first solve fails. It can still return no fix.

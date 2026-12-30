@@ -1,0 +1,10 @@
+name: radio-lab
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - numpy
+  - cyipopt
+  - pytest
+  - nodejs=22

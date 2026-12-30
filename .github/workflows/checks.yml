@@ -1,0 +1,26 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y coinor-libipopt-dev pkg-config
+          python -m pip install numpy cyipopt pytest
+          npm ci
+          npx playwright install --with-deps chromium
+      - run: python -m pytest -q
+      - run: node tests/engine.cjs
+      - run: python -m basinloc.bundle
+      - run: node tests/ui.cjs

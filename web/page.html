@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; worker-src blob:; img-src blob: data:"
+    />
+    <title>BasinLoc · 6.0</title>
+    <style>@@DESIGN@@
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="#77e5bf"
+          stroke-width="2.2"
+        >
+          <circle cx="16" cy="16" r="3" fill="#77e5bf" />
+          <path
+            d="M10 10a8.5 8.5 0 0 0 0 12m12-12a8.5 8.5 0 0 1 0 12M6 6a14 14 0 0 0 0 20M26 6a14 14 0 0 1 0 20"
+          /></svg
+        ><b>BasinLoc</b><small data-l="LAB 6.0|آزمایشگاه ۶"></small
+        ><span class="fill"></span><span id="modeLabel"></span
+        ><button id="openSession" data-l="Open session|باز کردن نشست"></button
+        ><button id="saveSession" data-l="Save session|ذخیره نشست"></button
+        ><button id="lang"></button>
+      </div>
+    </header>
+    <main>
+      <div class="row between">
+        <div>
+          <h1 data-l="Localization workspace|محیط مکان‌یابی"></h1>
+          <p id="intro"></p>
+        </div>
+        <div class="tabs" id="modeTabs">
+          <button id="phone" data-l="Phone / tracker|گوشی و ردیاب"></button
+          ><button id="site" data-l="Cell site|سایت فرستنده"></button>
+        </div>
+      </div>
+      <div id="printMeta"></div>
+      <section id="input">
+        <div class="row">
+          <button id="upload" data-l="Import CSV|ورود CSV"></button
+          ><span id="filename"></span><span class="fill"></span>
+          <button id="example" data-l="Example|مثال"></button
+          ><button id="template" data-l="Template ↓|الگو ↓"></button>
+          <small id="nativeStatus"></small
+          ><button
+            id="settings"
+            data-l="Data & settings|داده و تنظیمات"
+          ></button
+          ><button
+            id="run"
+            class="primary"
+            data-l="Run comparison|اجرای مقایسه"
+          ></button>
+        </div>
+        <div id="options" hidden>
+          <div id="mapping">
+            <h3 data-l="Assign input columns|انتخاب ستون‌های ورودی"></h3>
+            <div class="fields" id="fields"></div>
+            <p id="guide" class="hint"></p>
+          </div>
+          <h3 class="sub" data-l="Experiment settings|تنظیمات آزمایش"></h3>
+          <div class="fields" id="params"></div>
+          <p id="splitHelp" class="hint"></p>
+        </div>
+        <div id="notice" role="status"></div>
+      </section>
+      <div id="results" hidden>
+        <div class="cards" id="metrics"></div>
+        <div class="grid">
+          <section id="mapPanel">
+            <div class="row between">
+              <h2 data-l="Survey map|نقشه برداشت"></h2>
+              <div class="row">
+                <span class="badge" id="selected"></span
+                ><button class="noPrint" id="heat"></button>
+              </div>
+            </div>
+            <div class="mapbox">
+              <canvas id="map"></canvas>
+              <div class="tools">
+                <button id="plus">+</button><button id="minus">−</button
+                ><button id="reset">↺</button>
+              </div>
+              <div class="credit">
+                <a
+                  href="https://www.openstreetmap.org/copyright"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  >© OpenStreetMap contributors</a
+                >
+                ·
+                <a
+                  href="https://opendatacommons.org/licenses/odbl/1-0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >ODbL</a
+                >
+              </div>
+            </div>
+            <div id="legend" class="row legend"></div>
+            <div id="targetPeek" class="noPrint">
+              <b id="targetId"></b><span id="peekError"></span
+              ><button id="jump" data-l="Inspect target →|بررسی هدف ←"></button>
+            </div>
+            <div id="loadMap" class="row sub">
+              <button
+                id="addRoads"
+                data-l="Load streets|بارگذاری معابر"
+              ></button
+              ><button
+                id="originalRoads"
+                data-l="Demo streets|معابر نمونه"
+              ></button
+              ><span id="roadStatus" class="quiet"></span>
+            </div>
+          </section>
+          <section id="ranking">
+            <div class="row between">
+              <h2 data-l="Method comparison|مقایسه روش‌ها"></h2>
+              <button
+                id="pdf"
+                class="noPrint"
+                data-l="Print / PDF|چاپ / PDF"
+              ></button>
+            </div>
+            <div id="rankTools" class="noPrint">
+              <input type="search" id="methodSearch" /><select
+                id="rankBy"
+              ></select>
+            </div>
+            <div class="scroll"><table id="methods"></table></div>
+            <p
+              class="hint noPrint"
+              data-l="Select a method to update the plots. Errors only use fixes with known truth.|با انتخاب روش، نمودارها تغییر می‌کنند. خطا فقط برای تخمین دارای موقعیت واقعی محاسبه می‌شود."
+            ></p>
+            <div id="pairBlock" class="noPrint">
+              <div class="row between">
+                <b data-l="Compare against|مقایسه با"></b
+                ><select id="peerMethod"></select>
+              </div>
+              <div id="pairStats"></div>
+            </div>
+          </section>
+        </div>
+        <section id="qualityPanel">
+          <h3 class="sub" data-l="Data quality|کیفیت داده"></h3>
+          <div id="quality"></div>
+          <div class="row noPrint">
+            <button id="qc" data-l="Quality CSV ↓|گزارش کیفیت ↓"></button
+            ><button
+              id="splitExport"
+              data-l="Split CSV ↓|تقسیم داده ↓"
+            ></button>
+          </div>
+        </section>
+        <div class="two">
+          <section>
+            <h2 data-l="Cumulative error distribution|توزیع تجمعی خطا"></h2>
+            <p
+              class="hint"
+              data-l="Share of scored fixes within each distance|سهم تخمین‌ها با خطای کمتر یا مساوی هر فاصله"
+            ></p>
+            <canvas class="graph" id="cdf"></canvas>
+          </section>
+          <section>
+            <h2 data-l="Error histogram|هیستوگرام خطا"></h2>
+            <p
+              class="hint"
+              data-l="Scored targets per distance interval|تعداد نمونه‌های ارزیابی‌شده در هر بازه فاصله"
+            ></p>
+            <canvas class="graph" id="hist"></canvas>
+          </section>
+        </div>
+        <section><div id="report"></div></section>
+        <section id="explore">
+          <div class="row">
+            <h2 data-l="Inspect targets|بررسی نمونه‌ها"></h2>
+            <span class="fill"></span><input type="search" id="search" /><button
+              id="sort"
+            ></button
+            ><button id="download" data-l="All results ↓|همه نتایج ↓"></button>
+          </div>
+          <div id="inspect"></div>
+          <div class="scroll sub"><table id="records"></table></div>
+          <div class="row">
+            <button id="prev" data-l="Previous|قبلی"></button
+            ><span id="count"></span
+            ><button id="next" data-l="Next|بعدی"></button>
+          </div>
+        </section>
+      </div>
+      <section id="historyBox">
+        <div class="row between">
+          <h2 data-l="Experiment history|تاریخچه آزمایش‌ها"></h2>
+          <button
+            id="historyCSV"
+            data-l="History CSV ↓|دریافت تاریخچه ↓"
+          ></button
+          ><button id="clear" data-l="Clear history|پاک کردن تاریخچه"></button>
+        </div>
+        <div class="scroll"><table id="history"></table></div>
+        <p
+          class="hint"
+          data-l="Last 30 runs in this tab. Save a session to keep the current CSV, settings, custom streets and run summaries. Treat the saved file as private.|۳۰ اجرای اخیر در همین صفحه. با ذخیره نشست، داده فعلی، تنظیمات، معابر سفارشی و خلاصه اجراها نگهداری می‌شوند. فایل ذخیره‌شده خصوصی است."
+        ></p>
+      </section>
+      <footer
+        class="hint"
+        data-l="Local processing · Synthetic examples · Coordinates in WGS84 degrees · Planar distances in meters|پردازش محلی · مثال‌های ساختگی · مختصات برحسب درجه WGS84 · فاصله‌ها برحسب متر"
+      ></footer>
+      <input type="file" id="file" accept=".csv,.tsv,.txt" hidden /><input
+        type="file"
+        id="session"
+        accept=".json"
+        hidden
+      /><input type="file" id="roads" accept=".json,.geojson" hidden />
+    </main>
+    <script id="engine">
+      @@CORE@@
+    </script>
+    <script>
+      const nativeSolver=false;
+      const examples=@@SAMPLES@@,bundled=@@ROADS@@;
+      @@APP@@
+      @@PLOT@@
+      @@UI@@
+      /* desktop connection */
+      boot()
+    </script>
+  </body>
+</html>
