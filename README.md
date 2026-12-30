@@ -4,11 +4,7 @@
 
 [**Download Windows x64**](https://github.com/kasrakhalaj/radio-localization-lab/releases/latest/download/BasinLoc-Windows-x64.zip) · [Browser edition](https://github.com/kasrakhalaj/radio-localization-lab/releases/latest/download/BasinLoc.html) · [English guide](docs/START_EN.txt) · [راهنمای فارسی](docs/START_FA.txt)
 
-<div dir="rtl">
 
-**شروع سریع** — فایل ZIP ویندوز را از حالت فشرده خارج کنید و <code>BasinLoc.exe</code> را اجرا کنید. برای تغییر زبان روی «فارسی» بزنید. برای آزمایش IPOPT حالت «سایت فرستنده» را انتخاب کنید. راهنمای فارسی و هر دو نمونهٔ CSV داخل فایل ZIP قرار دارند.
-
-</div>
 
 ## Your first comparison
 
