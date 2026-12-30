@@ -1,4 +1,4 @@
-BasinLoc 6 • Portable Windows edition
+BasinLoc 6.0.1 • Portable Windows edition
 
 1. Extract the ZIP into a normal folder on your PC.
 2. Double-click BasinLoc.exe and allow several seconds for the window to open.
@@ -12,9 +12,9 @@ If startup fails, look for BasinLoc-startup.log in the Windows temporary folder.
 Start each session from BasinLoc.exe. The local address changes on launch. If an old tab says connection refused, close that tab and launch the executable again.
 
 New experimental site methods
-Select Cell site in native mode. Local isotropic, Directional sectors and Spatial covariance each search around the P1 joint estimate in three steps (100, 20 and 5 m). They use your assumed power and exponent and require a Huber fix. Sector fitting infers orientation every 15 degrees using a centered 65 degree beam pattern capped at 20 dB. It requires at least one cell with four readings. Spatial covariance assumes 0.5 correlation inside same-cell 100 m blocks.
+Select Cell site in native mode. Local isotropic, Directional sectors and Spatial covariance each search around the Geometry AND disagreement estimate in three steps (100, 20 and 5 m). They use your assumed power and exponent and require a Huber fix. Sector fitting infers orientation every 15 degrees using a centered 65 degree beam pattern capped at 20 dB. It requires at least one cell with four readings. Spatial covariance assumes 0.5 correlation inside same-cell 100 m blocks.
 
-Physics + ridge fits a small linear correction in the browser using other labeled sites from the current CSV. Include at least five other eligible labeled sites and keep all rows for one physical transmitter under ONE stable site_id. Leave the new target site coordinates blank. Each training site needs a Huber fix and sector fit. For scoring, each site's own label is excluded from its fit. No model is carried across files. Changing other sites or labels can change a prediction. With no eligible training data, Physics + ridge returns no fix. Ridge or P1 fallback uses the joint rule instead. Check chosen and training_peers in the exported CSV. These methods are experimental and can worsen errors on partial routes.
+Physics + ridge fits a small linear correction in the browser using other labeled sites from the current CSV. Include at least five other eligible labeled sites and keep all rows for one physical transmitter under ONE stable site_id. Leave the new target site coordinates blank. Each training site needs a Huber fix and sector fit. For scoring, each site's own label is excluded from its fit. No model is carried across files. Changing other sites or labels can change a prediction. With no eligible training data, Physics + ridge returns no fix. Ridge or geometry fallback uses Geometry AND disagreement in that case. Check chosen and training_peers in the exported CSV. These methods are experimental and can worsen errors on partial routes.
 
 Site selection in native mode
 Choose a method in the comparison table. Geometry OR disagreement switches from Huber to the strongest receiver if the largest gap between receiver bearings around the Huber estimate reaches 180 degrees or estimates differ by over 300 m. Geometry AND disagreement requires a gap of at least 45 degrees and separation over 200 m. This experimental rule was developed on one drive. Midpoint averages both estimates. All three use strongest when Huber fails. Inspect targets and export All results for decisions and uncertainty.

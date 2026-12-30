@@ -1,8 +1,14 @@
 # Radio Localization Lab
 
-**BasinLoc 6** estimates a phone’s location from a radio fingerprint or a transmitter’s location from receiver measurements. Compare methods on the same CSV, inspect individual errors on an offline map and export the predictions.
+**BasinLoc 6.0.1** estimates a phone’s location from a radio fingerprint or a transmitter’s location from receiver measurements. Compare methods on the same CSV, inspect individual errors on an offline map and export the predictions.
 
 [**Download Windows x64**](https://github.com/kasrakhalaj/radio-localization-lab/releases/latest/download/BasinLoc-Windows-x64.zip) · [Browser edition](https://github.com/kasrakhalaj/radio-localization-lab/releases/latest/download/BasinLoc.html) · [English guide](docs/START_EN.txt) · [راهنمای فارسی](docs/START_FA.txt)
+
+<div dir="rtl">
+
+**شروع سریع** — فایل ZIP ویندوز را از حالت فشرده خارج کنید و <code>BasinLoc.exe</code> را اجرا کنید. برای تغییر زبان روی «فارسی» بزنید. برای آزمایش IPOPT حالت «سایت فرستنده» را انتخاب کنید. راهنمای فارسی و هر دو نمونهٔ CSV داخل فایل ZIP قرار دارند.
+
+</div>
 
 ## Your first comparison
 
@@ -43,6 +49,12 @@ For site estimation, **Physics + ridge** needs at least five other eligible labe
 - **No IPOPT rows** — Open the Windows app or start the Python service, then select **Cell site**.
 - **Points without streets** — The built-in map covers part of Tehran. Use **Load streets** for local GeoJSON lines elsewhere. Street geometry has no effect on estimates.
 - **Privacy** — Processing stays on your machine. Saved sessions contain the input CSV and positions in plain text. Review exports before sharing.
+
+## Verification and scope
+
+[Automated checks](https://github.com/kasrakhalaj/radio-localization-lab/actions/workflows/checks.yml) cover source execution on Linux and the published Windows package. [Reproduce the checks](CONTRIBUTING.md#verify-the-github-download) to inspect labeled and blind imports, Persian layout switching, exported counts and three noiseless IPOPT solves.
+
+This private repository contains the research application and synthetic fixtures. No open-source license has been selected for the application. See the bundled notices for third-party software and map terms.
 
 ## Run from source
 

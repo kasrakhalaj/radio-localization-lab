@@ -29,6 +29,19 @@ The UI test launches a temporary server, opens the standalone HTML and native ap
 
 When modifying a method, report changes in fix count, scored count, median and P90 on identical targets. Explain changes to expected values before updating tests. Keep each snapshot together. Never use a held-out target’s true coordinates as estimator inputs.
 
+## Verify the GitHub download
+
+On Windows with repository access, GitHub CLI, Node and Playwright installed, run these commands from the root in PowerShell 7. Use an empty download directory.
+
+```powershell
+gh release download v6.0.1 --dir dist/release-check
+pwsh -NoProfile -File tests/release.ps1
+```
+
+The script checks both SHA-256 values against the manifest and the hashes pinned in the test. It extracts the ZIP, removes development paths from the test process, checks the loaded runtime DLLs and uses the shipped samples and HTML. Its test server skips the normal desktop launch. Run the separate window test below for that path. A hosted Windows runner may include development tools.
+
+When preparing another release, update the tag in the workflow and this guide, the expected hashes in `tests/release.ps1`, and the title in the desktop test. Test the candidate locally before publishing. The Windows job verifies a specific published version and does not compile branch changes.
+
 ## Build the portable Windows edition
 
 Use a Windows x64 Conda installation with its standard `envs` and `pkgs` directories. The packaging script reads upstream notices from the package cache. Keep the cache until packaging finishes. The explicit package list targets the DLL names used by the spec. It is separate from the portable development environment.

@@ -1,10 +1,10 @@
-# Run in a separate PowerShell process. Uses the published v6.0.0 files.
+# Run in a separate PowerShell process. Uses the published v6.0.1 files.
 param([string]$Assets = "dist/release-check")
 $ErrorActionPreference = "Stop"
 $assetsDir = (Resolve-Path $Assets).Path
 $expected = @{
-    "BasinLoc-Windows-x64.zip" = "8033aec95e6e15e298728f2f24bd2ad1141fbb3d396e7f37df27f671efc8bd67"
-    "BasinLoc.html" = "9a3df7e2c1c93c9cece2b63ffe76981890e36c0173b26ccdb4a536aa2b0a7bbb"
+    "BasinLoc-Windows-x64.zip" = "1013387de1c05409db2de52b8774da32f68e86222b236535ee188dee5c154c11"
+    "BasinLoc.html" = "9af297086d34ca1bf7dfaac6110237d3286dae7a85986e03d62f556c0046a739"
 }
 $manifest = Get-Content "$assetsDir/SHA256SUMS.txt"
 foreach ($name in $expected.Keys) {

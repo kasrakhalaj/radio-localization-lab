@@ -9,7 +9,7 @@ $proc=Start-Process -FilePath "$dir\BasinLoc.exe" -WorkingDirectory $dir -Window
 $until=(Get-Date).AddSeconds(50)
 do{
     Start-Sleep -Milliseconds 400
-    $ui=Get-Process -Name msedge,chrome -ErrorAction SilentlyContinue | Where-Object {($_.Id -notin $existing) -and $_.MainWindowTitle -eq 'BasinLoc · 6.0'} | Select-Object -First 1
+    $ui=Get-Process -Name msedge,chrome -ErrorAction SilentlyContinue | Where-Object {($_.Id -notin $existing) -and $_.MainWindowTitle -eq 'BasinLoc · 6.0.1'} | Select-Object -First 1
 }until($ui -or $proc.HasExited -or (Get-Date) -gt $until)
 if(!$ui){throw 'No app window'}
 $ids=@(Get-Process BasinLoc | Where-Object {$_.Id -notin $existing -and $_.Path -eq "$dir\BasinLoc.exe"} | ForEach-Object Id)

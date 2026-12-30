@@ -94,6 +94,10 @@ const sites = {
       await page.evaluate(() => stats().map((row) => row.key)),
       Object.keys(sites).slice(0, 4),
     );
+    assert.match(await page.innerText("#nativeStatus"), /BasinLoc\.exe/);
+    await page.click("#lang");
+    assert.match(await page.innerText("#nativeStatus"), /BasinLoc\.exe/);
+    await page.click("#lang");
     console.log("Offline HTML passed both examples.");
     await page.goto(url);
     await done();
@@ -159,6 +163,44 @@ const sites = {
         );
       }
       await page.screenshot({ path: path.join(report, file + ".png") });
+
+      // Simulate an unlabeled survey and keep predictions separate from scoring.
+      const blind = fs
+        .readFileSync(
+          path.join(process.env.LAB_SAMPLES || "examples", file + ".csv"),
+          "utf8",
+        )
+        .split(/\r?\n/)
+        .map((line, i) => {
+          if (!i || !line || (isPhone && !line.startsWith("test,")))
+            return line;
+          const fields = line.split(",");
+          fields.splice(isPhone ? 2 : 5, 2, "", "");
+          return fields.join(",");
+        })
+        .join("\n");
+      const name = file + "-blind.csv";
+      await page.setInputFiles("#file", {
+        name,
+        mimeType: "text/csv",
+        buffer: Buffer.from(blind),
+      });
+      await page.waitForFunction((n) => filename === n, name);
+      await done();
+      const unscored = await page.evaluate(() => stats());
+      assert.deepEqual(
+        unscored.map((r) => r.key),
+        Object.keys(expect),
+      );
+      for (const r of unscored) {
+        assert.equal(r.count, 0, r.key + " must not score absent labels");
+        assert.equal(r.fixes, isPhone ? 30 : r.key === "hybrid" ? 0 : 6, r.key);
+      }
+      await page.click("#lang");
+      assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
+      assert.deepEqual(await page.evaluate(() => stats()), unscored);
+      await page.click("#lang");
+      console.log("PASS", file, "blind import and Persian language switch");
     }
     const response = await page.evaluate(async () => {
       const xy = [

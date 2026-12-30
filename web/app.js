@@ -22,7 +22,7 @@ const names = {
   sector: "Directional sectors|آنتن جهت‌دار",
   spatial: "Spatial covariance|کوواریانس مکانی",
   hybrid: "Physics + ridge|فیزیک و رگرسیون ریج",
-  hybridBack: "Ridge or P1 fallback|ریج یا جایگزین مرحله قبل",
+  hybridBack: "Ridge or geometry fallback|ریج یا قاعده هندسی",
   selected: "Geometry OR disagreement|هندسه یا اختلاف",
   guarded: "Geometry AND disagreement · exploratory|هندسه و اختلاف · آزمایشی",
   midpoint: "Huber–strongest midpoint|میانگین هوبر و قوی‌ترین",
@@ -34,7 +34,7 @@ const names = {
   p0: "P₀ at 1 m (dBm)|توان در ۱ متر (dBm)",
   beta: "Fixed exponent β|ضریب ثابت β",
   nativeError:
-    "Local solver unavailable. Restart Start-IPOPT.cmd or open HTML for browser methods.|حل‌گر در دسترس نیست. برنامه را از Start-IPOPT.cmd دوباره اجرا کنید یا فایل HTML را باز کنید.",
+    "Local solver unavailable. Reopen BasinLoc.exe or restart the Python service and use the new address.|حل‌گر در دسترس نیست. فایل BasinLoc.exe یا سرویس پایتون را دوباره اجرا کنید و آدرس جدید را باز کنید.",
   snapshot: "Snapshot ID|شناسه نمونه",
   site: "Site ID|شناسه سایت",
   cell: "Cell ID|شناسه سلول",
@@ -342,7 +342,7 @@ function settings() {
         "One holdout per run. Groups stay intact. Time uses ISO dates or numeric timestamps. Spatial holds out whole grid tiles, without a buffer. Actual test share may differ.|هر اجرا یک بخش آزمون دارد. گروه‌ها شکسته نمی‌شوند. زمان را عددی یا ISO وارد کنید. روش مکانی خانه‌های کامل را بدون حریم جدا می‌کند. سهم واقعی آزمون ممکن است متفاوت باشد.",
       )
     : L(
-        "Search radius uses 50 m steps. Exponent bounds control the fitted path-loss slope. Each site uses its own readings.|گام شعاع جستجو ۵۰ متر است. کران‌ها ضریب افت مسیر را محدود می‌کنند. هر سایت از اندازه‌گیری‌های خودش استفاده می‌کند.",
+        "Search radius uses 50 m steps. Exponent bounds control the fitted path-loss slope. Ridge and peer radii also use labels from other sites.|گام شعاع جستجو ۵۰ متر است. کران‌ها ضریب افت مسیر را محدود می‌کنند. ریج و شعاع عدم قطعیت از مختصات واقعی سایت‌های دیگر هم استفاده می‌کنند.",
       );
 }
 function setup() {
@@ -353,7 +353,7 @@ function setup() {
           "IPOPT active · P₀ and β are assumptions|حل‌گر IPOPT فعال است · توان و ضریب ثابت فرضی‌اند",
         )
       : L(
-          "For IPOPT launch Start-IPOPT.cmd|برای IPOPT فایل Start-IPOPT.cmd را اجرا کنید",
+          "For IPOPT open BasinLoc.exe or run python -m basinloc|برای استفاده از IPOPT فایل BasinLoc.exe را اجرا کنید یا سرویس پایتون را راه‌اندازی کنید",
         );
   document.documentElement.lang = fa ? "fa" : "en";
   document.documentElement.dir = fa ? "rtl" : "ltr";
@@ -732,7 +732,7 @@ function render(reset = false) {
       hybrid:
         "Needs all physics fits and five other labeled sites. Each site is excluded from its own fit.|نیازمند همه مدل‌های فیزیکی و پنج سایت دیگر با برچسب است. هر سایت از آموزش خودش حذف می‌شود.",
       hybridBack:
-        "Joint P1 fallback when ridge is unavailable. Check each site before relying on it.|اگر ریج در دسترس نباشد از روش مشترک مرحله قبل استفاده می‌شود.",
+        "Uses Geometry AND disagreement when ridge is unavailable. Check each site before relying on it.|اگر ریج در دسترس نباشد از روش مشترک مرحله قبل استفاده می‌شود.",
     };
     $("report").append(node("p", L(detail[a.key]), "hint"));
   }
@@ -771,7 +771,7 @@ function render(reset = false) {
     );
   }
   $("printMeta").textContent =
-    "BasinLoc 6.0 · " +
+    "BasinLoc 6.0.1 · " +
     $("filename").textContent +
     " · " +
     new Date().toLocaleDateString(fa ? "fa-IR" : "en-GB") +
