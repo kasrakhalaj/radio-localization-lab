@@ -1,26 +1,59 @@
 name: Checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  app:
-    runs-on: ubuntu-latest
+  source:
+    name: Linux source and browser
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
-      - run: |
+      - name: Install native solver and test dependencies
+        run: |
           sudo apt-get update
           sudo apt-get install -y coinor-libipopt-dev pkg-config
           python -m pip install numpy cyipopt pytest
           npm ci
           npx playwright install --with-deps chromium
       - run: python -m pytest -q
-      - run: node tests/engine.cjs
       - run: python -m basinloc.bundle
-      - run: node tests/ui.cjs
+      - run: npm test
+
+  release:
+    name: Windows v6.0.0 release
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: Download private release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v6.0.0 --repo "${{ github.repository }}" --dir dist/release-check
+      - name: Verify checksums, native libraries, predictions and exports
+        run: ./tests/release.ps1

@@ -5,27 +5,29 @@ const { chromium } = require("playwright"),
 const { spawn } = require("node:child_process");
 const report = "dist/qa";
 fs.mkdirSync(report, { recursive: true });
-const server = spawn(
-  process.env.PYTHON || "python",
-  ["-m", "basinloc", "--no-browser"],
-  { stdio: ["ignore", "pipe", "inherit"] },
-);
-const ready = new Promise((resolve, reject) => {
-  let buf = "";
-  const timer = setTimeout(() => reject(Error("Startup timed out")), 30000);
-  server.on("error", reject);
-  server.on("exit", (code) => {
-    clearTimeout(timer);
-    reject(Error("Server exited " + code));
-  });
-  server.stdout.on("data", (chunk) => {
-    buf += chunk;
-    if (buf.includes("\n")) {
+const server = process.env.LAB_URL
+  ? null
+  : spawn(process.env.PYTHON || "python", ["-m", "basinloc", "--no-browser"], {
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+const ready =
+  process.env.LAB_URL ||
+  new Promise((resolve, reject) => {
+    let buf = "";
+    const timer = setTimeout(() => reject(Error("Startup timed out")), 30000);
+    server.on("error", reject);
+    server.on("exit", (code) => {
       clearTimeout(timer);
-      resolve(buf.trim());
-    }
+      reject(Error("Server exited " + code));
+    });
+    server.stdout.on("data", (chunk) => {
+      buf += chunk;
+      if (buf.includes("\n")) {
+        clearTimeout(timer);
+        resolve(buf.trim());
+      }
+    });
   });
-});
 const phone = {
   weighted: 120.788,
   nearest: 122.306,
@@ -77,7 +79,9 @@ const sites = {
       assert(await page.isVisible("#results"));
     };
     await page.goto(
-      require("node:url").pathToFileURL("dist/BasinLoc.html").href,
+      require("node:url").pathToFileURL(
+        process.env.LAB_HTML || "dist/BasinLoc.html",
+      ).href,
     );
     await done();
     assert.deepEqual(
@@ -103,7 +107,10 @@ const sites = {
         await page.click("#site");
         await done();
       }
-      await page.setInputFiles("#file", path.join("examples", file + ".csv"));
+      await page.setInputFiles(
+        "#file",
+        path.join(process.env.LAB_SAMPLES || "examples", file + ".csv"),
+      );
       await page.waitForFunction(() => !sample);
       await done();
       const actual = await page.evaluate(() => stats());
@@ -136,7 +143,21 @@ const sites = {
       );
       const download = page.waitForEvent("download");
       await page.click("#download");
-      await (await download).saveAs(path.join(report, file + "-results.csv"));
+      const output = path.join(report, file + "-results.csv");
+      await (await download).saveAs(output);
+      const rows = fs.readFileSync(output, "utf8").trim().split(/\r?\n/);
+      assert.match(rows.shift(), /^"id","method","estimated_latitude"/);
+      assert.equal(rows.length, actual.length * actual[0].n);
+      for (const r of actual) {
+        const subset = rows.filter(
+          (row) => row.split(",")[1] === JSON.stringify(r.key),
+        );
+        assert.equal(new Set(subset.map((row) => row.split(",")[0])).size, r.n);
+        assert.equal(
+          subset.filter((row) => row.split(",")[7] === '"1"').length,
+          r.fixes,
+        );
+      }
       await page.screenshot({ path: path.join(report, file + ".png") });
     }
     const response = await page.evaluate(async () => {
@@ -182,7 +203,7 @@ const sites = {
     await browser.close();
   }
 })()
-  .finally(() => server.kill())
+  .finally(() => server?.kill())
   .catch((e) => {
     console.error(e);
     process.exitCode = 1;

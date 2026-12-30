@@ -5,9 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-pytest.importorskip(
-    "cyipopt", reason="real IPOPT binding is required for solver integration tests"
-)
+import cyipopt  # Native solver is mandatory for this suite.
 
 from basinloc.anchors import generate_anchors
 from basinloc.geometry import DEFAULT_GEO

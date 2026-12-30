@@ -28,4 +28,3 @@ Remove-Item -LiteralPath $flag
 if(!$test.WaitForExit(180000) -or $test.ExitCode){Get-Content dist/qa/handoff-errors.log;throw 'Window handoff failed'}
 if(!$proc.WaitForExit(25000) -or $proc.ExitCode){throw 'App failed to exit cleanly'}
 Get-Content dist/qa/handoff.log
-
